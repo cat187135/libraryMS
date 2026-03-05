@@ -1,0 +1,150 @@
+<!DOCTYPE html><html>
+<head>
+<title>Library Management System</title><style>
+body{
+font-family: Arial;
+background:#f4f6f9;
+margin:0;
+}
+
+header{
+background:#2c3e50;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+.container{
+width:80%;
+margin:auto;
+margin-top:30px;
+}
+
+input,button{
+padding:10px;
+margin:5px;
+}
+
+button{
+background:#3498db;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#2980b9;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#34495e;
+color:white;
+}
+</style></head><body><header>
+<h1>Library Management System</h1>
+</header><div class="container"><h2>Add Book</h2><input id="title" placeholder="Book Title">
+<input id="author" placeholder="Author">
+<input id="isbn" placeholder="ISBN"><button onclick="addBook()">Add Book</button>
+
+<h2>Search Book</h2><input id="search" placeholder="Search by title" onkeyup="searchBook()"><table id="bookTable"><thead>
+<tr>
+<th>Title</th>
+<th>Author</th>
+<th>ISBN</th>
+<th>Action</th>
+</tr>
+</thead><tbody>
+</tbody></table></div><script>
+
+let books=[];
+
+function addBook(){
+
+let title=document.getElementById("title").value
+let author=document.getElementById("author").value
+let isbn=document.getElementById("isbn").value
+
+if(title==""||author==""||isbn==""){
+alert("Please fill all fields")
+return
+}
+
+let book={title,author,isbn}
+
+books.push(book)
+
+displayBooks()
+
+document.getElementById("title").value=""
+document.getElementById("author").value=""
+document.getElementById("isbn").value=""
+
+}
+
+function displayBooks(){
+
+let table=document.querySelector("#bookTable tbody")
+
+table.innerHTML=""
+
+books.forEach((book,index)=>{
+
+let row=`
+<tr>
+<td>${book.title}</td>
+<td>${book.author}</td>
+<td>${book.isbn}</td>
+<td>
+<button onclick="deleteBook(${index})">Delete</button>
+</td>
+</tr>
+`
+
+table.innerHTML+=row
+
+})
+
+}
+
+function deleteBook(index){
+
+books.splice(index,1)
+
+displayBooks()
+
+}
+
+function searchBook(){
+
+let keyword=document.getElementById("search").value.toLowerCase()
+
+let rows=document.querySelectorAll("#bookTable tbody tr")
+
+rows.forEach(row=>{
+
+let title=row.children[0].textContent.toLowerCase()
+
+if(title.includes(keyword))
+row.style.display=""
+else
+row.style.display="none"
+
+})
+
+}
+
+</script></body>
+</html>
