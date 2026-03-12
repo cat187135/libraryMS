@@ -1,150 +1,120 @@
-<!DOCTYPE html><html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<title>Library Management System</title><style>
-body{
-font-family: Arial;
-background:#f4f6f9;
-margin:0;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management Portal</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            background-color: #faf7f2;
+            font-family: var(--sans);
+        }
+        .btn {
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
 
-header{
-background:#2c3e50;
-color:white;
-padding:15px;
-text-align:center;
-}
+    <script type="text/babel">
+        const { useState, useMemo } = React;
 
-.container{
-width:80%;
-margin:auto;
-margin-top:30px;
-}
+        // Base64 Logo data from the source file
+        const LOGO_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAacAAAGoCAYAAADiuSpNAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyNpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQwIDc5LjE2MDQ1MSwgMjAxNy8wNS8wNi0wMTowODoyMSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChNYWNpbnRvc2gpIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOkE4NDI1N0RDMDIyNTExRUFBODIzRDUyMEFGNzVDMURGIiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOkE4NDI1N0REMDIyNTExRUFBODIzRDUyMEFGNzVDMURGIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6RDNENUYxN0YwMjBGMTFFQUE4MjNENTIwQUY3NUMxREYiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6RDNENUYxODAwMjBGMTFFQUE4MjNENTIwQUY3NUMxREYiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4pmerMAAIrUklEQVR42uxdB1hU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";
 
-input,button{
-padding:10px;
-margin:5px;
-}
+        function LibraryPortal() {
+            const [modal, setModal] = useState(null);
+            const [dueDate, setDueDate] = useState("");
+            
+            [span_2](start_span)// Replicating current user logic from source[span_2](end_span)
+            const currentUser = { name: "Guest User", studentId: "STU12345" };
 
-button{
-background:#3498db;
-color:white;
-border:none;
-cursor:pointer;
-}
+            const handleBorrow = () => {
+                alert(`Book borrowed until: ${dueDate}`);
+                setModal(null);
+            };
 
-button:hover{
-background:#2980b9;
-}
+            const handleReserve = () => {
+                alert("Book reserved successfully!");
+                setModal(null);
+            };
 
-table{
-width:100%;
-margin-top:20px;
-border-collapse:collapse;
-background:white;
-}
+            return (
+                <div style={{ maxWidth: 800, margin: "40px auto", padding: 20 }}>
+                    <header style={{ textAlign: "center", marginBottom: 40 }}>
+                        <img src={LOGO_SRC} alt="Logo" style={{ height: 60 }} />
+                        <h1 style={{ color: "#1a1208", fontSize: 24 }}>Library Management Portal</h1>
+                    </header>
 
-th,td{
-padding:10px;
-border:1px solid #ddd;
-text-align:center;
-}
+                    <main style={{ background: "#fff", padding: 24, borderRadius: 12, boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}>
+                        <div style={{ borderBottom: "1px solid #f0ebe4", paddingBottom: 16, marginBottom: 24 }}>
+                            <h2 style={{ fontSize: 18, color: "#1a1208" }}>Book Search</h2>
+                            <input 
+                                type="text" 
+                                placeholder="Search by title, author, or ISBN..." 
+                                style={{ width: "100%", padding: "12px 16px", borderRadius: 8, border: "1px solid #e0d5c5", background: "#faf7f2", outline: "none" }}
+                            />
+                        </div>
 
-th{
-background:#34495e;
-color:white;
-}
-</style></head><body><header>
-<h1>Library Management System</h1>
-</header><div class="container"><h2>Add Book</h2><input id="title" placeholder="Book Title">
-<input id="author" placeholder="Author">
-<input id="isbn" placeholder="ISBN"><button onclick="addBook()">Add Book</button>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                            {/* Example Book Item */}
+                            <div style={{ border: "1px solid #f0ebe4", padding: 16, borderRadius: 8 }}>
+                                <h3 style={{ margin: "0 0 8px 0", fontSize: 16 }}>The Great Gatsby</h3>
+                                <p style={{ margin: "0 0 16px 0", fontSize: 14, color: "#7a6a50" }}>F. Scott Fitzgerald</p>
+                                <div style={{ display: "flex", gap: 8 }}>
+                                    <button onClick={() => setModal("borrow")} className="btn" style={{ flex: 1, padding: 8, background: "#1a1208", color: "#fff", borderRadius: 6 }}>Borrow</button>
+                                    <button onClick={() => setModal("reserve")} className="btn" style={{ flex: 1, padding: 8, background: "#f5f0e8", color: "#1a1208", borderRadius: 6 }}>Reserve</button>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
 
-<h2>Search Book</h2><input id="search" placeholder="Search by title" onkeyup="searchBook()"><table id="bookTable"><thead>
-<tr>
-<th>Title</th>
-<th>Author</th>
-<th>ISBN</th>
-<th>Action</th>
-</tr>
-</thead><tbody>
-</tbody></table></div><script>
+                    [span_3](start_span){/* Modal implementation based on source code snippets[span_3](end_span) */}
+                    {modal && (
+                        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <div style={{ background: "#fff", padding: 24, borderRadius: 12, width: 320 }}>
+                                <h3 style={{ marginTop: 0 }}>{modal === "borrow" ? "Borrow Book" : "Reserve Book"}</h3>
+                                <div style={{ marginBottom: 12, padding: "8px 11px", background: "#f5f0e8", borderRadius: 6, fontSize: 12 }}>
+                                    As: <strong>{currentUser.name}</strong> ({currentUser.studentId})
+                                </div>
+                                {modal === "borrow" && (
+                                    <div style={{ marginBottom: 14 }}>
+                                        <label style={{ fontSize: 9, letterSpacing: ".1em", color: "#7a6a50", display: "block", marginBottom: 4 }}>DUE DATE</label>
+                                        <input 
+                                            type="date" 
+                                            value={dueDate} 
+                                            onChange={e => setDueDate(e.target.value)} 
+                                            min={new Date().toISOString().split("T")[0]} 
+                                            style={{ width: "93%", padding: "8px 11px", border: "1px solid #e0d5c5", borderRadius: 6, fontSize: 13, background: "#faf7f2", outline: "none" }} 
+                                        />
+                                    </div>
+                                )}
+                                <div style={{ display: "flex", gap: 8 }}>
+                                    <button onClick={() => setModal(null)} className="btn" style={{ flex: 1, background: "#f5f0e8", color: "#1a1208", padding: "9px", borderRadius: 6, fontSize: 12 }}>Cancel</button>
+                                    <button onClick={modal === "borrow" ? handleBorrow : handleReserve} className="btn" style={{ flex: 1, background: "#1a1208", color: "#faf7f2", padding: "9px", borderRadius: 6, fontSize: 12 }}>Confirm</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
 
-let books=[];
-
-function addBook(){
-
-let title=document.getElementById("title").value
-let author=document.getElementById("author").value
-let isbn=document.getElementById("isbn").value
-
-if(title==""||author==""||isbn==""){
-alert("Please fill all fields")
-return
-}
-
-let book={title,author,isbn}
-
-books.push(book)
-
-displayBooks()
-
-document.getElementById("title").value=""
-document.getElementById("author").value=""
-document.getElementById("isbn").value=""
-
-}
-
-function displayBooks(){
-
-let table=document.querySelector("#bookTable tbody")
-
-table.innerHTML=""
-
-books.forEach((book,index)=>{
-
-let row=`
-<tr>
-<td>${book.title}</td>
-<td>${book.author}</td>
-<td>${book.isbn}</td>
-<td>
-<button onclick="deleteBook(${index})">Delete</button>
-</td>
-</tr>
-`
-
-table.innerHTML+=row
-
-})
-
-}
-
-function deleteBook(index){
-
-books.splice(index,1)
-
-displayBooks()
-
-}
-
-function searchBook(){
-
-let keyword=document.getElementById("search").value.toLowerCase()
-
-let rows=document.querySelectorAll("#bookTable tbody tr")
-
-rows.forEach(row=>{
-
-let title=row.children[0].textContent.toLowerCase()
-
-if(title.includes(keyword))
-row.style.display=""
-else
-row.style.display="none"
-
-})
-
-}
-
-</script></body>
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<LibraryPortal />);
+    </script>
+</body>
 </html>
